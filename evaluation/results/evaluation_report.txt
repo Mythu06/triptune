@@ -1,0 +1,37 @@
+TripTune Weka RandomForest cross-validation
+Data source: read-only SELECT from public.user_interactions
+Configuration file: C:\Users\Hp\Desktop\TRIPTUNE PROJECT\Triptune\src\main\resources\application.properties
+Rows: 517
+Unique exact feature-vector groups: 513
+Repeated rows held together by grouped folds: 4
+Independent feature-vector groups by class: 0=266, 1=247
+Validation: stratified 10-fold, groups are exact six-feature vectors
+Fixed seed: 20261229 (fold allocation); RandomForest seed = seed + zero-based fold index
+RandomForest options (Weka defaults except per-fold seed): -P 100 -I 100 -num-slots 1 -K 0 -M 1.0 -V 0.001 -S 1
+Confusion matrix (rows=actual, columns=predicted):
+             predicted 0   predicted 1
+actual 0              270              0
+actual 1                2            245
+Accuracy: 99.6132%
+Positive-class precision: 100.0000%
+Positive-class recall: 99.1903%
+Positive-class F1: 99.5935%
+Weighted precision: 99.6160%
+Weighted recall: 99.6132%
+Weighted F1: 99.6131%
+
+Per-fold rows and class counts:
+fold,rows,class0,class1,accuracy_percent
+1,51,27,24,100.0000
+2,52,27,25,100.0000
+3,52,27,25,100.0000
+4,52,27,25,98.0769
+5,52,27,25,100.0000
+6,52,27,25,100.0000
+7,51,27,24,98.0392
+8,52,27,25,100.0000
+9,52,27,25,100.0000
+10,51,27,24,100.0000
+
+Limitations: the interaction table does not store user or session identifiers, so true user/session-grouped validation cannot be performed. Exact feature-vector duplicates are grouped to prevent identical rows crossing folds. Potential dependence among non-identical interactions remains untestable.
+This is an offline evaluation of the current database snapshot; it does not change application code or database records.

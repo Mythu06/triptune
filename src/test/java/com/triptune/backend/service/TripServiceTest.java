@@ -25,6 +25,7 @@ import com.triptune.backend.entity.User;
 import com.triptune.backend.repository.DestinationRepository;
 import com.triptune.backend.repository.TripRepository;
 import com.triptune.backend.repository.UserRepository;
+import com.triptune.backend.service.DestinationRecommendationService;
 
 @ExtendWith(MockitoExtension.class)
 public class TripServiceTest {
@@ -37,6 +38,9 @@ public class TripServiceTest {
 
     @Mock
     private DestinationRepository destinationRepository;
+
+    @Mock
+    private DestinationRecommendationService recommendationService;
 
     @InjectMocks
     private TripService tripService;
@@ -66,7 +70,7 @@ public class TripServiceTest {
         req.setStartDate(LocalDate.now());
         req.setEndDate(LocalDate.now().plusDays(5));
         req.setNumberOfTravellers(2);
-        req.setTotalBudget(new BigDecimal("1000"));
+        req.setPerPersonBudget(new BigDecimal("500"));
 
         TripResponse res = tripService.createTripForCurrentUser(req);
         
@@ -74,7 +78,7 @@ public class TripServiceTest {
         assertEquals(100L, res.getTripId());
         assertEquals("Paris Trip", res.getTripName());
         assertEquals(6, res.getNumberOfDays());
-        assertEquals(new BigDecimal("500.00"), res.getPerPersonBudget());
+        assertEquals(new BigDecimal("500"), res.getPerPersonBudget());
     }
 
     @Test

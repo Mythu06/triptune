@@ -11,4 +11,6 @@ import com.triptune.backend.entity.Activity;
 public interface ActivityRepository extends JpaRepository<Activity, Long> {
 
     List<Activity> findByDestinationId(Long destinationId);
+
+    boolean existsByDestinationIdAndName(Long destinationId, String name);
 }

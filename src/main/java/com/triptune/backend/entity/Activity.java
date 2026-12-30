@@ -9,6 +9,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -56,6 +58,10 @@ public class Activity {
     @NotNull(message = "Estimated cost is required")
     @Column(name = "estimated_cost", nullable = false)
     private Double estimatedCost;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "cost", nullable = false)
+    private Double legacyCost;
 
     @Column(name = "opening_time", length = 50)
     private String openingTime;
@@ -106,4 +112,12 @@ public class Activity {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @PrePersist
+    @PreUpdate
+    private void syncLegacyCostColumn() {
+        if (estimatedCost != null) {
+            legacyCost = estimatedCost;
+        }
+    }
 }

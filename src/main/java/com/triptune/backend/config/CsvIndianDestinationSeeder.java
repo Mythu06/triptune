@@ -12,7 +12,6 @@ import java.util.Set;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.triptune.backend.entity.Destination;
 import com.triptune.backend.entity.Activity;
@@ -176,13 +175,7 @@ public class CsvIndianDestinationSeeder implements CommandLineRunner {
     }
 
     @Override
-    @Transactional
     public void run(String... args) throws Exception {
-        if (destinationRepository.existsByName("Delhi")) {
-            log.info("Destinations table is already seeded with Indian destinations. Skipping CsvIndianDestinationSeeder.");
-            return;
-        }
-
         log.info("Seeding Indian destinations from holidify.csv...");
         Map<String, Destination> destinationMap = new HashMap<>();
 
@@ -207,6 +200,12 @@ public class CsvIndianDestinationSeeder implements CommandLineRunner {
                 
                 if (destinationMap.containsKey(key)) {
                     continue; // Skip duplicate cities in holidify.csv
+                }
+
+                Destination existingDestination = destinationRepository.findByName(cityName).orElse(null);
+                if (existingDestination != null) {
+                    destinationMap.put(key, existingDestination);
+                    continue;
                 }
                 
                 Coordinate coord = COORDINATES_MAP.get(key);
@@ -269,6 +268,12 @@ public class CsvIndianDestinationSeeder implements CommandLineRunner {
         // Pass 2: Seed real activities from indian_places.csv
         log.info("Seeding real activities from indian_places.csv...");
         Map<String, Integer> cityActivityCounts = new HashMap<>();
+        for (Destination destination : destinationMap.values()) {
+            cityActivityCounts.put(
+                    destination.getName().toLowerCase().trim(),
+                    activityRepository.findByDestinationId(destination.getId()).size()
+            );
+        }
         int realActivityCount = 0;
 
         try (BufferedReader br = new BufferedReader(new InputStreamReader(
@@ -298,6 +303,9 @@ public class CsvIndianDestinationSeeder implements CommandLineRunner {
                 }
 
                 String sightName = cleanQuotes(values[4]).trim();
+                if (activityRepository.existsByDestinationIdAndName(dest.getId(), sightName)) {
+                    continue;
+                }
                 String type = cleanQuotes(values[5]).trim();
                 String year = cleanQuotes(values[6]).trim();
                 String sig = cleanQuotes(values[12]).trim();
@@ -375,8 +383,9 @@ public class CsvIndianDestinationSeeder implements CommandLineRunner {
             int count = cityActivityCounts.getOrDefault(d.getName().toLowerCase().trim(), 0);
             if (count < 4) {
                 List<Activity> mockActivities = generateMockActivities(d);
-                for (Activity act : mockActivities) {
-                    activityRepository.save(act);
+                int missingActivities = 4 - count;
+                for (int i = 0; i < Math.min(missingActivities, mockActivities.size()); i++) {
+                    activityRepository.save(mockActivities.get(i));
                     fallbackCount++;
                 }
             }

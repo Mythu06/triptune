@@ -62,6 +62,10 @@ public class Destination {
     @Column(name = "average_daily_cost")
     private Double averageDailyCost;
 
+    @Column(name = "budget_level", nullable = false, length = 50)
+    @Builder.Default
+    private String budgetLevel = "MODERATE";
+
     @Column(name = "minimum_recommended_days")
     private Integer minimumRecommendedDays;
 

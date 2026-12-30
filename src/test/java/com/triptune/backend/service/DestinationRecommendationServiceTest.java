@@ -28,6 +28,7 @@ import com.triptune.backend.repository.DestinationRepository;
 import com.triptune.backend.repository.TripRepository;
 import com.triptune.backend.repository.UserRepository;
 import com.triptune.backend.repository.UserTravelProfileRepository;
+import com.triptune.backend.repository.UserInteractionRepository;
 
 @ExtendWith(MockitoExtension.class)
 public class DestinationRecommendationServiceTest {
@@ -43,6 +44,9 @@ public class DestinationRecommendationServiceTest {
 
     @Mock
     private UserTravelProfileRepository profileRepository;
+
+    @Mock
+    private UserInteractionRepository userInteractionRepository;
 
     @InjectMocks
     private DestinationRecommendationService recommendationService;
@@ -70,6 +74,7 @@ public class DestinationRecommendationServiceTest {
                 
         when(tripRepository.findByIdAndCreatedById(100L, 1L)).thenReturn(Optional.of(mockTrip));
         when(profileRepository.findByUserId(1L)).thenReturn(Optional.empty());
+        when(userInteractionRepository.findAll()).thenReturn(List.of());
 
         Destination d1 = Destination.builder().id(1L).name("Dest1").active(true).averageDailyCost(200.0).averageRating(4.5).build();
         Destination d2 = Destination.builder().id(2L).name("Dest2").active(true).averageDailyCost(100.0).averageRating(4.8).build();
@@ -103,6 +108,7 @@ public class DestinationRecommendationServiceTest {
                 
         when(tripRepository.findByIdAndCreatedById(100L, 1L)).thenReturn(Optional.of(mockTrip));
         when(profileRepository.findByUserId(1L)).thenReturn(Optional.empty());
+        when(userInteractionRepository.findAll()).thenReturn(List.of());
 
         Destination cheap = Destination.builder().id(1L).name("Cheap").active(true).averageDailyCost(80.0).build(); // 400 total
         Destination expensive = Destination.builder().id(2L).name("Expensive").active(true).averageDailyCost(300.0).build(); // 1500 total

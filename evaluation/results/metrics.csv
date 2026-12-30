@@ -1,0 +1,12 @@
+metric,value_percent
+accuracy,99.613153
+positive_precision,100.000000
+positive_recall,99.190283
+positive_f1,99.593496
+weighted_precision,99.615997
+weighted_recall,99.613153
+weighted_f1,99.613080
+true_negative,270
+false_positive,0
+false_negative,2
+true_positive,245

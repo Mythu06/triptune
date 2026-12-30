@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
   Box, 
@@ -17,8 +17,6 @@ import {
   Stack,
   Alert,
   Grid,
-  Tabs,
-  Tab,
   TextField,
   Dialog,
   DialogTitle,
@@ -27,17 +25,13 @@ import {
   Select,
   MenuItem,
   InputLabel,
-  FormControl,
-  Divider
+  FormControl
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import LuggageIcon from '@mui/icons-material/Luggage';
-import PhotoIcon from '@mui/icons-material/PhotoLibraryOutlined';
-import WalletIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
 import SendIcon from '@mui/icons-material/Send';
 
 import { PageHeader } from '../components/common/PageHeader';
@@ -122,7 +116,6 @@ export const TripDetailsPage: React.FC = () => {
   const [packingList, setPackingList] = useState<PackingItem[]>([]);
 
   // Group Features State
-  const [activeTab, setActiveTab] = useState(0);
   const [photos, setPhotos] = useState<any[]>([]);
   const [expenses, setExpenses] = useState<any[]>([]);
   const [splits, setSplits] = useState<any[]>([]);
@@ -169,7 +162,7 @@ export const TripDetailsPage: React.FC = () => {
     });
   };
 
-  const fetchPhotos = async () => {
+  const fetchPhotos = useCallback(async () => {
     if (!tripId) return;
     try {
       const res = await getPhotosApi(Number(tripId));
@@ -177,9 +170,9 @@ export const TripDetailsPage: React.FC = () => {
     } catch (err) {
       console.error('Failed to load photos:', err);
     }
-  };
+  }, [tripId]);
 
-  const fetchExpensesAndSplits = async () => {
+  const fetchExpensesAndSplits = useCallback(async () => {
     if (!tripId) return;
     try {
       const resExp = await getExpensesApi(Number(tripId));
@@ -189,9 +182,9 @@ export const TripDetailsPage: React.FC = () => {
     } catch (err) {
       console.error('Failed to load expenses/splits:', err);
     }
-  };
+  }, [tripId]);
 
-  const fetchMembers = async () => {
+  const fetchMembers = useCallback(async () => {
     if (!tripId) return;
     try {
       const res = await getMembersApi(Number(tripId));
@@ -199,7 +192,7 @@ export const TripDetailsPage: React.FC = () => {
     } catch (err) {
       console.error('Failed to load members:', err);
     }
-  };
+  }, [tripId]);
 
   useEffect(() => {
     if (!tripId) return;
@@ -223,7 +216,7 @@ export const TripDetailsPage: React.FC = () => {
       }
     };
     fetchTripAndItinerary();
-  }, [tripId]);
+  }, [tripId, fetchPhotos, fetchExpensesAndSplits, fetchMembers]);
 
   const handleInviteMember = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -648,12 +641,12 @@ export const TripDetailsPage: React.FC = () => {
 
               <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1, mt: 1 }}>
                 <Chip
-                  label={`${trip.createdBy?.fullName || 'Creator'} (Owner)`}
+                  label={`${trip.creatorFullName || 'Creator'} (Owner)`}
                   size="small"
                   color="primary"
                   sx={{ fontWeight: 'bold' }}
                 />
-                {members.filter(m => m !== trip.createdBy?.email).map((mEmail, idx) => (
+                {members.map((mEmail, idx) => (
                   <Chip
                     key={idx}
                     label={mEmail}
